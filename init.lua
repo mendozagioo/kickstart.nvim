@@ -90,6 +90,8 @@ P.S. You can delete this when you're done too. It's your config now! :)
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
+vim.g.nvim_web_devicons_enabled = true
+
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = false
 
@@ -100,6 +102,20 @@ vim.g.have_nerd_font = false
 
 -- Make line numbers default
 vim.o.number = true
+vim.o.relativenumber = true
+
+-- Identation settings
+vim.opt.expandtab = true -- Convierte los tabs en espacios
+vim.opt.tabstop = 2 -- El ancho visual de un tab es de 2 espacios
+vim.opt.softtabstop = 2 -- El número de espacios que se insertan al presionar Tab
+vim.opt.shiftwidth = 2 -- El tamaño de la indentación (cuando usas > o <<)
+
+-- Prevent empty windows or extra buffers when closing files
+vim.opt.sessionoptions = { 'buffers', 'curdir', 'tabpages', 'winsize', 'help', 'globals', 'skiprtp' }
+
+vim.cmd 'filetype plugin indent on'
+
+
 -- You can also add relative line numbers, to help with jumping.
 --  Experiment for yourself to see if you like it!
 -- vim.o.relativenumber = true
@@ -257,6 +273,20 @@ rtp:prepend(lazypath)
 require('lazy').setup({
   -- NOTE: Plugins can be added via a link or github org/name. To run setup automatically, use `opts = {}`
   { 'NMAC427/guess-indent.nvim', opts = {} },
+
+  {
+    'nvim-tree/nvim-web-devicons',
+    enabled = true,
+    lazy = false, -- Forzamos a que cargue siempre para que los iconos no fallen
+    priority = 1001,
+    config = function()
+      require('nvim-web-devicons').setup {
+        color_icons = true,
+        default = true, -- Esto evita que salgan asteriscos si no encuentra el icono exacto
+        strict = true,
+      }
+    end,
+  },
 
   -- Alternatively, use `config = function() ... end` for full control over the configuration.
   -- If you prefer to call `setup` explicitly, use:
