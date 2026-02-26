@@ -1,3 +1,4 @@
+---@diagnostic disable: undefined-global
 --[[
 
 =====================================================================
@@ -90,6 +91,8 @@ P.S. You can delete this when you're done too. It's your config now! :)
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
+vim.g.nvim_web_devicons_enabled = true
+
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = false
 
@@ -100,9 +103,22 @@ vim.g.have_nerd_font = false
 
 -- Make line numbers default
 vim.o.number = true
+vim.o.relativenumber = true
+
+-- Configuraciones de indentación
+vim.opt.expandtab = true -- Convierte los tabs en espacios
+vim.opt.tabstop = 2 -- El ancho visual de un tab es de 2 espacios
+vim.opt.softtabstop = 2 -- El número de espacios que se insertan al presionar Tab
+vim.opt.shiftwidth = 2 -- El tamaño de la indentación (cuando usas > o <<)
+
+-- Evita que se guarden ventanas vacías o buffers extraños en la sesión
+vim.opt.sessionoptions = { 'buffers', 'curdir', 'tabpages', 'winsize', 'help', 'globals', 'skiprtp' }
+
+vim.cmd 'filetype plugin indent on'
+
 -- You can also add relative line numbers, to help with jumping.
 --  Experiment for yourself to see if you like it!
--- vim.o.relativenumber = true
+--  vim.o.relativenumber = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.o.mouse = 'a'
@@ -168,6 +184,9 @@ vim.o.confirm = true
 
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
+
+-- Con esto, presionas Ctrl + n para abrir/cerrar las carpetas
+vim.keymap.set('n', '<C-n>', '<cmd>Neotree toggle<cr>', { desc = 'Neo-tree toggle' })
 
 -- Clear highlights on search when pressing <Esc> in normal mode
 --  See `:help hlsearch`
@@ -255,6 +274,94 @@ require('lazy').setup({
   --
   -- Use `opts = {}` to automatically pass options to a plugin's `setup()` function, forcing the plugin to be loaded.
   --
+  {
+    'nvim-tree/nvim-web-devicons',
+    enabled = true,
+    lazy = false, -- Forzamos a que cargue siempre para que los iconos no fallen
+    priority = 1001,
+    config = function()
+      require('nvim-web-devicons').setup {
+        color_icons = true,
+        default = true, -- Esto evita que salgan asteriscos si no encuentra el icono exacto
+        strict = true,
+      }
+    end,
+  },
+  {
+    'nvim-lualine/lualine.nvim',
+    dependencies = { 'nvim-tree/nvim-web-devicons' },
+    config = function()
+      require('lualine').setup {
+        options = {
+          theme = 'onedark', -- Combinación perfecta para One Monokai
+          icons_enabled = true,
+        },
+      }
+    end,
+  },
+  {
+    'nvim-neo-tree/neo-tree.nvim',
+    version = '*',
+    dependencies = {
+      'nvim-lua/plenary.nvim',
+      'nvim-tree/nvim-web-devicons', -- Esto hará que los iconos de Monokai se vean bien
+      'MunifTanjim/nui.nvim',
+    },
+    config = function()
+      require('neo-tree').setup {
+        default_component_configs = {
+          icon = {
+            folder_closed = '',
+            folder_open = '',
+            folder_empty = '󰜌',
+            default = '󰈚',
+            highlight = 'NeoTreeFileIcon',
+          },
+          name = {
+            trailing_slash = false,
+            use_git_status_colors = true,
+            highlight = 'NeoTreeFileName',
+          },
+        },
+        window = {
+          position = 'left',
+          width = 30,
+        },
+        filesystem = {
+          filtered_items = {
+            visible = true, -- Para ver archivos ocultos como .gitignore
+          },
+        },
+      }
+    end,
+  },
+  {
+    'folke/persistence.nvim',
+    event = 'BufReadPre', -- Solo se carga cuando abres un archivo
+    opts = {
+      options = { 'buffers', 'curdir', 'tabpages', 'winsize' },
+      pre_save = function()
+        vim.cmd 'Neotree close'
+      end,
+    },
+    -- Atajo para restaurar la sesión manualmente si lo deseas
+    keys = {
+      {
+        '<leader>qs',
+        function()
+          require('persistence').load()
+        end,
+        desc = 'Restore Session',
+      },
+      {
+        '<leader>ql',
+        function()
+          require('persistence').load { last = true }
+        end,
+        desc = 'Restore Last Session',
+      },
+    },
+  },
 
   -- Alternatively, use `config = function() ... end` for full control over the configuration.
   -- If you prefer to call `setup` explicitly, use:
@@ -881,20 +988,13 @@ require('lazy').setup({
     -- change the command in the config to whatever the name of that colorscheme is.
     --
     -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-    'folke/tokyonight.nvim',
-    priority = 1000, -- Make sure to load this before all the other start plugins.
+    'cpea2506/one_monokai.nvim',
+    priority = 1000,
     config = function()
-      ---@diagnostic disable-next-line: missing-fields
-      require('tokyonight').setup {
-        styles = {
-          comments = { italic = false }, -- Disable italics in comments
-        },
+      require('one_monokai').setup {
+        transparent = false,
       }
-
-      -- Load the colorscheme here.
-      -- Like many other themes, this one has different styles, and you could load
-      -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-      vim.cmd.colorscheme 'tokyonight-night'
+      vim.cmd.colorscheme 'one_monokai'
     end,
   },
 
@@ -941,7 +1041,7 @@ require('lazy').setup({
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
     build = ':TSUpdate',
-    main = 'nvim-treesitter.configs', -- Sets main module to use for opts
+    -- main = 'nvim-treesitter.configs', -- Sets main module to use for opts
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
     opts = {
       ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
@@ -962,6 +1062,89 @@ require('lazy').setup({
     --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
     --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
     --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
+  },
+
+  -- Interlineado con colores
+  {
+    'lukas-reineke/indent-blankline.nvim',
+    main = 'ibl',
+    config = function()
+      -- 1. COLORES BASE (Simulan 10-20% de opacidad)
+      -- Estos se mezclan con el fondo gris oscuro de Monokai
+      vim.api.nvim_set_hl(0, 'IBLBaseRed', { fg = '#3d2b2b' })
+      vim.api.nvim_set_hl(0, 'IBLBaseYellow', { fg = '#3d3d2b' })
+      vim.api.nvim_set_hl(0, 'IBLBaseBlue', { fg = '#2b353d' })
+      vim.api.nvim_set_hl(0, 'IBLBaseGreen', { fg = '#2b3d2b' })
+
+      -- 2. COLORES DE SCOPE (El bloque activo, simulan 60-80% de opacidad)
+      -- Estos son más brillantes para que resalten al entrar al bloque
+      vim.api.nvim_set_hl(0, 'IBLScopeRed', { fg = '#e06c75', bold = true })
+      vim.api.nvim_set_hl(0, 'IBLScopeYellow', { fg = '#e5c07b', bold = true })
+      vim.api.nvim_set_hl(0, 'IBLScopeBlue', { fg = '#61afef', bold = true })
+
+      require('ibl').setup {
+        indent = {
+          char = '▎',
+          highlight = {
+            'IBLBaseRed',
+            'IBLBaseYellow',
+            'IBLBaseBlue',
+            'IBLBaseGreen',
+          },
+        },
+        scope = {
+          enabled = true,
+          show_start = true,
+          show_end = true,
+          -- Aquí asignamos los colores brillantes al bloque activo
+          highlight = {
+            'IBLScopeRed',
+            'IBLScopeYellow',
+            'IBLScopeBlue',
+          },
+        },
+      }
+    end,
+  },
+
+  {
+    'windwp/nvim-ts-autotag',
+    config = function()
+      require('nvim-ts-autotag').setup {
+        opts = {
+          enable_close = true, -- Cierra > con </tag>
+          enable_rename = true, -- Si cambias el tag de apertura, cambia el de cierre
+          enable_close_on_slash = true, -- Cierra al poner /
+        },
+      }
+    end,
+  },
+  {
+    'windwp/nvim-autopairs',
+    event = 'InsertEnter',
+    config = true, -- Esto ejecuta la configuración por defecto automáticamente
+  },
+  -- Parentesis arcoiris
+  {
+    'hiPhish/rainbow-delimiters.nvim',
+    dependencies = 'nvim-treesitter/nvim-treesitter',
+    config = function()
+      -- Esto hará que las llaves {}, [] y () tengan colores que rotan
+      local rainbow_delimiters = require 'rainbow-delimiters'
+      vim.g.rainbow_delimiters = {
+        strategy = {
+          [''] = rainbow_delimiters.strategy['global'],
+        },
+        query = {
+          [''] = 'rainbow-delimiters',
+          lua = 'rainbow-blocks',
+          js = 'rainbow-blocks',
+          jsx = 'rainbow-blocks',
+          ts = 'rainbow-blocks',
+          tsx = 'rainbow-blocks',
+        },
+      }
+    end,
   },
 
   -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
@@ -1014,3 +1197,14 @@ require('lazy').setup({
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
+-- Usamos un pcall (protected call) para que si falla, Neovim no se trabe
+
+if vim.g.neovide then
+  vim.g.neovide_maximize = true
+  vim.o.guifont = 'JetBrainsMono Nerd Font:h16'
+  -- Mejora el renderizado en pantallas Retina de Mac
+  vim.g.neovide_render_options = {
+    antialiasing = true,
+    hinting = 'full',
+  }
+end
