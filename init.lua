@@ -94,7 +94,7 @@ vim.g.maplocalleader = ' '
 vim.g.nvim_web_devicons_enabled = true
 
 -- Set to true if you have a Nerd Font installed and selected in the terminal
-vim.g.have_nerd_font = false
+vim.g.have_nerd_font = true
 
 -- [[ Setting options ]]
 -- See `:help vim.o`
@@ -1199,11 +1199,12 @@ require('lazy').setup({
 -- vim: ts=2 sts=2 sw=2 et
 -- Usamos un pcall (protected call) para que si falla, Neovim no se trabe
 
-if vim.g.neovide then
-  vim.g.neovide_maximize = true
-  vim.o.guifont = 'JetBrainsMono Nerd Font:h16'
-  -- Mejora el renderizado en pantallas Retina de Mac
-  vim.g.neovide_render_options = {
+vim.o.guifont = 'FiraCode Nerd Font Ret:h13'
+
+if vim.g.goneovim then
+  vim.cmd 'GonvimMaximize'
+
+  vim.g.goneovim_render_options = {
     antialiasing = true,
     hinting = 'full',
   }
